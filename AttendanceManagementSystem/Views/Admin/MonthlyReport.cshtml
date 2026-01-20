@@ -1,0 +1,88 @@
+﻿@model List<AttendanceManagementSystem.Models.ViewModels.AdminMonthlyReportVM>
+
+@{
+    ViewData["Title"] = "Monthly Attendance Report";
+}
+
+<div class="container mt-4">
+
+    <h2 class="text-primary fw-bold mb-4">
+        Monthly Attendance Report (@ViewBag.Month / @ViewBag.Year)
+    </h2>
+
+    <!-- ================= MONTH / YEAR SELECTOR ================= -->
+    <form asp-action="MonthlyReport" method="get" class="row g-3 mb-4">
+
+        <!-- MONTH -->
+        <div class="col-md-4">
+            <label class="form-label fw-semibold">Month</label>
+            <select name="month" class="form-select">
+                @for (int m = 1; m <= 12; m++)
+                {
+                    <option value="@m" selected="@(ViewBag.Month == m)">
+                        @(System.Globalization.CultureInfo.CurrentCulture
+                                            .DateTimeFormat.GetMonthName(m))
+                </option>
+                                }
+            </select>
+
+        </div>
+
+        <!-- YEAR -->
+        <div class="col-md-4">
+            <label class="form-label fw-semibold">Year</label>
+            <select name="year" class="form-select">
+                @for (int y = DateTime.Today.Year - 3; y <= DateTime.Today.Year + 1; y++)
+                {
+                    <option value="@y" selected="@(ViewBag.Year == y)">
+                        @y
+                    </option>
+                }
+            </select>
+        </div>
+
+        <!-- SUBMIT -->
+        <div class="col-md-4 d-flex align-items-end">
+            <button type="submit" class="btn btn-primary w-100">
+                View Report
+            </button>
+        </div>
+
+    </form>
+
+    <!-- ================= REPORT TABLE ================= -->
+    <table class="table table-bordered table-striped">
+        <thead class="table-light text-center">
+            <tr>
+                <th>Employee</th>
+                <th>Present</th>
+                <th>Half Day</th>
+                <th>Leave</th>
+                <th>Total Attendance</th>
+            </tr>
+        </thead>
+
+        <tbody class="text-center">
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td class="fw-semibold">
+                        <a asp-action="EmployeeCalendar"
+                           asp-route-userId="@item.UserId"
+                           asp-route-month="@ViewBag.Month"
+                           asp-route-year="@ViewBag.Year"
+                           class="text-decoration-none text-primary">
+                            @item.Username
+                        </a>
+                    </td>
+
+                    <td class="text-success">@item.PresentDays</td>
+                    <td class="text-warning">@item.HalfDays</td>
+                    <td class="text-danger">@item.LeaveDays</td>
+                    <td class="fw-bold text-primary">@item.TotalAttendance</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+</div>

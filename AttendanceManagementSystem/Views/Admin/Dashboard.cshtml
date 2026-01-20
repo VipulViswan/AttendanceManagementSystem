@@ -1,0 +1,93 @@
+﻿@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<div class="container mt-4">
+    <h2 class="text-primary fw-bold mb-4">
+        <i class="bi bi-speedometer2 me-1"></i> Admin Dashboard
+    </h2>
+
+    <!-- ================= SUMMARY CARDS ================= -->
+    <div class="row g-4 mb-5">
+
+        <div class="col-md-4">
+            <div class="card shadow-sm text-center">
+                <div class="card-body">
+                    <h6 class="text-muted">
+                        <i class="bi bi-people me-1"></i> Total Employees
+                    </h6>
+                    <h3 class="fw-bold">@ViewBag.TotalEmployees</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm text-center">
+                <div class="card-body">
+                    <h6 class="text-muted">
+                        <i class="bi bi-calendar-check me-1"></i> Today's Attendance
+                    </h6>
+                    <h3 class="fw-bold">@ViewBag.TodayAttendance</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm text-center">
+                <div class="card-body">
+                    <h6 class="text-muted">
+                        <i class="bi bi-envelope-exclamation me-1"></i> Pending Leave Requests
+                    </h6>
+                    <h3 class="fw-bold text-warning">@ViewBag.PendingLeaves</h3>
+                </div>
+            </div>
+        </div>
+
+    </div>
+    <a asp-action="MonthlyReport" class="btn btn-outline-primary">
+        📊 Monthly Employee Report
+    </a>
+
+
+    <!-- ================= QUICK ACTIONS ================= -->
+    <div class="row g-4 mb-5">
+
+        <div class="col-md-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="bi bi-table me-1"></i> Attendance Management
+                    </h5>
+                    <p class="text-muted">
+                        View and monitor employee attendance records.
+                    </p>
+                    <a asp-action="AttendanceList" class="btn btn-primary">
+                        View Attendance Records
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="bi bi-clipboard-check me-1"></i> Leave Management
+                    </h5>
+                    <p class="text-muted">
+                        Review and approve employee leave applications.
+                    </p>
+                    <a asp-action="LeaveRequests" class="btn btn-warning">
+                        Manage Leave Requests
+                    </a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ================= FOOTER ================= -->
+    <div class="text-center text-muted mt-5">
+        © 2026 Attendance Management System | Admin Panel
+    </div>
+</div>

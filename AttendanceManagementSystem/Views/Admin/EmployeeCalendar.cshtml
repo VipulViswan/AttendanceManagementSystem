@@ -1,0 +1,56 @@
+﻿@{
+    ViewData["Title"] = "Employee Attendance Calendar";
+
+    var calendar = ViewBag.Calendar as List<(int Day, string Status)>;
+}
+
+<div class="container mt-4">
+
+    <h3 class="text-primary fw-bold mb-1">
+        @ViewBag.Username — Attendance Calendar
+    </h3>
+
+    <p class="text-muted mb-4">
+        @(System.Globalization.CultureInfo.CurrentCulture
+                .DateTimeFormat.GetMonthName(ViewBag.Month))
+        @ViewBag.Year
+    </p>
+
+    <!-- ================= CALENDAR GRID ================= -->
+    <div class="row row-cols-7 g-2 text-center">
+
+        @foreach (var day in calendar)
+        {
+            string css = "bg-light";
+
+            if (day.Status == "P") css = "bg-success text-white";
+            else if (day.Status == "H") css = "bg-warning";
+            else if (day.Status == "L") css = "bg-danger text-white";
+            else if (day.Status == "X") css = "bg-secondary text-white";
+
+            <div class="col">
+                <div class="border rounded py-2 @css">
+                    <div class="fw-bold">@day.Day</div>
+                    <small>@day.Status</small>
+                </div>
+            </div>
+        }
+
+    </div>
+
+    <!-- ================= LEGEND ================= -->
+    <div class="mt-4">
+        <span class="badge bg-success">P</span> Present
+        <span class="badge bg-warning text-dark ms-2">H</span> Half Day
+        <span class="badge bg-danger ms-2">L</span> Leave
+        <span class="badge bg-secondary ms-2">X</span> Not Marked
+    </div>
+
+    <!-- ================= BACK BUTTON ================= -->
+    <div class="mt-4">
+        <a asp-action="MonthlyReport" class="btn btn-outline-secondary">
+            ← Back to Monthly Report
+        </a>
+    </div>
+
+</div>

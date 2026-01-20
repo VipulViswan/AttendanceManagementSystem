@@ -1,0 +1,208 @@
+﻿@{
+    ViewData["Title"] = "User Dashboard";
+}
+
+<div class="container mt-4">
+    <h2 class="text-primary fw-bold mb-4">User Dashboard</h2>
+
+    <div class="row g-4">
+
+        <!-- ================= ATTENDANCE CARD ================= -->
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Today's Attendance</h5>
+                    <p class="text-muted mb-3">
+                        Status: <strong>@ViewBag.TodayAttendance</strong>
+                    </p>
+
+                    <form asp-action="MarkAttendance" method="post">
+                        <div class="d-flex gap-2 flex-wrap">
+                            <button type="submit" name="status" value="Present" class="btn btn-success">
+                                Mark Present
+                            </button>
+
+                            <button type="submit" name="status" value="Half Day" class="btn btn-warning">
+                                Half Day
+                            </button>
+
+                            <button type="button"
+                                    class="btn btn-outline-primary"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#calendarModal">
+                                📅 View Monthly Calendar
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= LEAVE APPLY CARD ================= -->
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Apply Leave</h5>
+
+                    <form asp-action="ApplyLeave" method="post">
+                        <div class="mb-3">
+                            <label class="form-label">Leave Date</label>
+                            <input type="date" name="leaveDate" class="form-control" required />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Reason</label>
+                            <textarea name="reason" class="form-control" rows="3" required></textarea>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">
+                            Submit Leave Request
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ================= LEAVE HISTORY ================= -->
+    <div class="card shadow-sm mt-5">
+        <div class="card-body">
+            <h5 class="card-title mb-3">My Leave Applications</h5>
+
+            <table class="table table-bordered">
+                <thead class="table-light">
+                    <tr>
+                        <th>Date</th>
+                        <th>Reason</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var leave in ViewBag.Leaves)
+                    {
+                        <tr>
+                            <td>@leave.LeaveDate.ToShortDateString()</td>
+                            <td>@leave.Reason</td>
+                            <td>
+                                <span class="badge @(leave.Status == "Approved" ? "bg-success" :
+                                                                                           leave.Status == "Rejected" ? "bg-danger" :
+                                                                                           "bg-warning")">
+                                @leave.Status
+                            </span>
+                        </td>
+                    </tr>
+                                        }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- ================= MONTHLY CALENDAR MODAL ================= -->
+<div class="modal fade" id="calendarModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title">Monthly Attendance Calendar</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <button class="btn btn-sm btn-outline-secondary" onclick="prevMonth()">◀</button>
+                    <h6 id="calendarTitle" class="fw-bold mb-0"></h6>
+                    <button class="btn btn-sm btn-outline-secondary" onclick="nextMonth()">▶</button>
+                </div>
+
+                <div class="row text-center fw-bold border-bottom pb-2">
+                    <div class="col">Sun</div>
+                    <div class="col">Mon</div>
+                    <div class="col">Tue</div>
+                    <div class="col">Wed</div>
+                    <div class="col">Thu</div>
+                    <div class="col">Fri</div>
+                    <div class="col">Sat</div>
+                </div>
+
+                <div id="calendarGrid" class="row text-center mt-2"></div>
+
+                <hr />
+                <small class="text-muted">
+                    <span class="badge bg-success">P</span> Present
+                    <span class="badge bg-warning text-dark ms-2">H</span> Half Day
+                    <span class="badge bg-info ms-2">L</span> Leave
+                    <span class="badge bg-secondary ms-2">X</span> Not Marked
+                </small>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        let currentMonth = new Date().getMonth() + 1;
+        let currentYear = new Date().getFullYear();
+
+        document.getElementById('calendarModal')
+            .addEventListener('shown.bs.modal', loadCalendar);
+
+        function loadCalendar() {
+            fetch(`/User/GetMonthlyCalendar?month=${currentMonth}&year=${currentYear}`)
+                .then(res => res.json())
+                .then(data => renderCalendar(data));
+        }
+
+        function renderCalendar(data) {
+            const grid = document.getElementById("calendarGrid");
+            grid.innerHTML = "";
+
+            document.getElementById("calendarTitle").innerText =
+                `${currentMonth}/${currentYear}`;
+
+            const firstDay = new Date(currentYear, currentMonth - 1, 1).getDay();
+
+            for (let i = 0; i < firstDay; i++) {
+                grid.innerHTML += `<div class="col mb-2"></div>`;
+            }
+
+            data.forEach(day => {
+                let color = "secondary";
+                if (day.status === "P") color = "success";
+                if (day.status === "H") color = "warning";
+                if (day.status === "L") color = "info";
+
+                const date = new Date(day.date).getDate();
+
+                grid.innerHTML += `
+                    <div class="col mb-2">
+                        <div class="border rounded py-2">
+                            <div class="fw-bold">${date}</div>
+                            <span class="badge bg-${color}">${day.status}</span>
+                        </div>
+                    </div>`;
+            });
+        }
+
+        function prevMonth() {
+            currentMonth--;
+            if (currentMonth < 1) {
+                currentMonth = 12;
+                currentYear--;
+            }
+            loadCalendar();
+        }
+
+        function nextMonth() {
+            currentMonth++;
+            if (currentMonth > 12) {
+                currentMonth = 1;
+                currentYear++;
+            }
+            loadCalendar();
+        }
+    </script>
+}
